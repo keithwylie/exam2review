@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Hot Seat — L&M Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080d1a;
+  --surface:#0f1929;
+  --surface2:#152236;
+  --surface3:#1c2f47;
+  --border:#243a57;
+  --border2:#2e4d70;
+  --gold:#f59e0b;
+  --gold-soft:#fbbf24;
+  --gold-dim:#78350f;
+  --gold-bg:#1c1200;
+  --blue:#3b82f6;
+  --blue-soft:#60a5fa;
+  --blue-dim:#1e3a5f;
+  --blue-bg:#05111f;
+  --teal:#06b6d4;
+  --teal-bg:#011c23;
+  --green:#10b981;
+  --green-bg:#041f14;
+  --red:#ef4444;
+  --red-bg:#1f0505;
+  --text:#f0f6ff;
+  --text2:#94a3b8;
+  --text3:#475569;
+}
+html,body{height:100%;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+
+/* ── SCREENS ── */
+.screen{min-height:100vh;display:flex;align-items:center;justify-content:center;transition:opacity .4s}
+.screen.hidden{display:none}
+
+/* ── START ── */
+#start{background:radial-gradient(ellipse 80% 60% at 50% 30%, #0d2040 0%, var(--bg) 70%)}
+.start-inner{text-align:center;padding:2rem 1.5rem;max-width:520px;width:100%}
+.brain-icon{font-size:64px;margin-bottom:1rem;display:block;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+#start h1{font-size:clamp(2rem,6vw,3.2rem);font-weight:700;letter-spacing:-.02em;background:linear-gradient(135deg,#f59e0b,#fde68a,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.4rem}
+.tagline{color:var(--text2);font-size:1rem;margin-bottom:2rem;letter-spacing:.01em}
+.rules{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:2rem;text-align:left;display:flex;flex-direction:column;gap:.75rem}
+.rule{display:flex;align-items:center;gap:.75rem;font-size:.9rem;color:var(--text2)}
+.rule-icon{font-size:1.1rem;flex-shrink:0}
+#start-btn{background:linear-gradient(135deg,#b45309,#f59e0b,#b45309);background-size:200%;border:none;border-radius:12px;color:#fff;font-size:1.1rem;font-weight:700;padding:.9rem 2.5rem;cursor:pointer;letter-spacing:.02em;transition:background-position .3s,transform .15s,box-shadow .3s;box-shadow:0 0 24px #f59e0b44}
+#start-btn:hover{background-position:right;transform:translateY(-2px);box-shadow:0 0 36px #f59e0b66}
+#start-btn:active{transform:translateY(0)}
+
+/* ── GAME ── */
+#game{align-items:stretch;padding:0}
+.game-wrap{display:flex;width:100%;min-height:100vh}
+.main{flex:1;display:flex;flex-direction:column;padding:1.25rem 1.5rem;max-width:760px;margin:0 auto;width:100%}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem}
+.lifelines-row{display:flex;gap:.6rem}
+.ll-btn{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:.5rem .9rem;cursor:pointer;transition:all .2s;color:var(--text)}
+.ll-btn:hover:not(:disabled){background:var(--surface3);border-color:var(--blue)}
+.ll-btn:disabled{opacity:.3;cursor:not-allowed;filter:grayscale(1)}
+.ll-icon{font-size:1.2rem;line-height:1}
+.ll-label{font-size:.65rem;font-weight:600;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}
+.level-pill{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:.4rem 1rem;font-size:.8rem;font-weight:600;color:var(--text2);letter-spacing:.02em}
+.level-pill span{color:var(--gold-soft)}
+
+/* question card */
+.q-card{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:1.5rem;margin-bottom:1rem;position:relative;overflow:hidden}
+.q-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 0%,#1e3a5f44,transparent);pointer-events:none}
+.q-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.q-chapter{font-size:.72rem;font-weight:600;color:var(--blue-soft);letter-spacing:.06em;text-transform:uppercase;background:var(--blue-bg);border:1px solid var(--blue-dim);border-radius:6px;padding:3px 8px}
+.q-diff{font-size:.72rem;font-weight:600;color:var(--text3);letter-spacing:.04em;text-transform:uppercase}
+#q-text{font-size:clamp(.95rem,2.5vw,1.1rem);line-height:1.65;font-weight:500;color:var(--text);position:relative;z-index:1}
+
+/* choices */
+.choices-grid{display:flex;flex-direction:column;gap:.6rem;margin-bottom:.75rem}
+.choice{width:100%;display:flex;align-items:center;background:var(--surface);border:1.5px solid var(--border2);border-radius:12px;padding:.85rem 1rem;cursor:pointer;transition:border-color .2s,background .2s,transform .15s,opacity .3s;color:var(--text);font-size:.95rem;line-height:1.45;text-align:left;gap:.85rem}
+.choice:hover:not(:disabled){border-color:var(--blue);background:var(--surface2);transform:translateX(3px)}
+.choice:disabled{cursor:default}
+.choice.selected{border-color:var(--gold);background:var(--surface2)}
+.choice.correct{border-color:var(--green)!important;background:var(--green-bg)!important;animation:pulse-green .5s ease}
+.choice.wrong{border-color:var(--red)!important;background:var(--red-bg)!important;animation:shake .4s ease}
+.choice.eliminated{opacity:.18;pointer-events:none}
+@keyframes pulse-green{0%{box-shadow:0 0 0 0 #10b98166}100%{box-shadow:0 0 0 12px transparent}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.letter-badge{width:34px;height:34px;border-radius:50%;background:var(--blue-bg);border:1.5px solid var(--blue-dim);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0;color:var(--blue-soft);transition:all .2s}
+.choice.correct .letter-badge{background:#052e1c;border-color:var(--green);color:#6ee7b7}
+.choice.wrong .letter-badge{background:#2d0505;border-color:var(--red);color:#fca5a5}
+.choice.selected .letter-badge{background:var(--gold-dim);border-color:var(--gold);color:var(--gold-soft);animation:badge-pulse 1s ease infinite}
+@keyframes badge-pulse{0%,100%{box-shadow:0 0 0 0 #f59e0b55}50%{box-shadow:0 0 0 6px transparent}}
+.choice-text{flex:1;line-height:1.45}
+
+/* hint bar */
+.hint-bar{font-size:.85rem;color:var(--gold-soft);font-style:italic;min-height:1.4rem;padding:.2rem 0;opacity:0;transition:opacity .3s}
+.hint-bar.visible{opacity:1}
+
+/* explanation */
+.expl-panel{border-radius:12px;padding:1rem 1.25rem;margin-bottom:.75rem;border:1px solid;animation:slide-up .3s ease;display:flex;gap:.75rem;align-items:flex-start}
+.expl-panel.hidden{display:none}
+.expl-panel.correct-expl{background:var(--green-bg);border-color:#10b98155;color:#6ee7b7}
+.expl-panel.wrong-expl{background:var(--red-bg);border-color:#ef444455;color:#fca5a5}
+.expl-icon{font-size:1.4rem;flex-shrink:0;margin-top:.1rem}
+#expl-text{font-size:.875rem;line-height:1.6;color:var(--text)}
+@keyframes slide-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* action row */
+.action-row{display:flex;gap:.75rem;padding:.5rem 0 1rem}
+#continue-btn,#results-btn{padding:.8rem 1.8rem;border-radius:10px;font-size:.95rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;letter-spacing:.01em}
+#continue-btn{background:var(--gold);color:#000;box-shadow:0 0 20px #f59e0b33}
+#continue-btn:hover{background:var(--gold-soft);box-shadow:0 0 30px #f59e0b55;transform:translateY(-1px)}
+#results-btn{background:var(--surface2);border:1px solid var(--border2);color:var(--text2)}
+#results-btn:hover{background:var(--surface3)}
+.hidden-btn{display:none!important}
+
+/* ── PRIZE LADDER ── */
+.ladder{width:210px;flex-shrink:0;background:var(--surface);border-left:1px solid var(--border);padding:1.25rem .9rem;display:flex;flex-direction:column-reverse;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.ladder-title{text-align:center;font-size:.65rem;font-weight:700;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;padding-bottom:.5rem;border-bottom:1px solid var(--border);margin-bottom:.25rem;flex-shrink:0}
+.rung{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:8px;border:1px solid transparent;transition:all .3s;cursor:default}
+.rung-left{display:flex;align-items:center;gap:6px}
+.rung-num{font-size:.65rem;font-weight:700;color:var(--text3);min-width:14px}
+.rung-label{font-size:.75rem;color:var(--text3);font-weight:500}
+.rung-badge{font-size:.65rem;font-weight:700;padding:2px 5px;border-radius:4px;letter-spacing:.03em}
+.rung.milestone .rung-label{color:var(--teal);font-weight:600}
+.rung.milestone{border-color:#06b6d420}
+.rung.milestone .rung-badge{background:var(--teal-bg);color:var(--teal)}
+.rung.top-level .rung-label{color:var(--gold-soft);font-weight:700}
+.rung.top-level{border-color:#f59e0b30}
+.rung.won .rung-label{color:#334155}
+.rung.won .rung-num{color:#1e2d42}
+.rung.current{background:var(--gold-bg);border-color:var(--gold);animation:rung-glow 1.5s ease infinite}
+.rung.current .rung-label{color:var(--gold-soft);font-weight:700}
+.rung.current .rung-num{color:var(--gold)}
+@keyframes rung-glow{0%,100%{box-shadow:0 0 8px #f59e0b33}50%{box-shadow:0 0 16px #f59e0b66}}
+.rung-check{color:var(--green);font-size:.8rem}
+
+/* ── END SCREEN ── */
+#end{background:radial-gradient(ellipse 80% 60% at 50% 40%,#0d2040 0%,var(--bg) 70%)}
+.end-inner{text-align:center;padding:2rem 1.5rem;max-width:480px;width:100%}
+.end-trophy{font-size:72px;display:block;margin-bottom:1rem;animation:float 3s ease-in-out infinite}
+#end-title{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:700;margin-bottom:.5rem;letter-spacing:-.02em}
+#end-sub{color:var(--text2);font-size:1rem;margin-bottom:1.25rem;line-height:1.6}
+.end-level-badge{display:inline-flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:.6rem 1.2rem;margin-bottom:1.75rem;font-size:.9rem;color:var(--text2)}
+.end-level-badge strong{color:var(--gold-soft)}
+#restart-btn{background:linear-gradient(135deg,#b45309,#f59e0b,#b45309);background-size:200%;border:none;border-radius:12px;color:#fff;font-size:1rem;font-weight:700;padding:.85rem 2rem;cursor:pointer;letter-spacing:.02em;transition:all .3s;box-shadow:0 0 20px #f59e0b33}
+#restart-btn:hover{background-position:right;transform:translateY(-2px);box-shadow:0 0 32px #f59e0b55}
+
+/* ── PROGRESS BAR (mobile) ── */
+.progress-bar{display:none;height:4px;background:var(--surface2);border-radius:2px;margin-bottom:1rem;overflow:hidden}
+.progress-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .4s ease}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  .ladder{display:none}
+  .progress-bar{display:block}
+  .main{padding:1rem}
+  .q-card{padding:1.2rem}
+  .choice{padding:.8rem .9rem}
+}
+@media(max-width:400px){
+  .ll-label{display:none}
+  .ll-btn{padding:.5rem .75rem}
+}
+
+/* ── TRANSITIONS ── */
+.fade-enter{animation:fade-in .35s ease}
+@keyframes fade-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ START SCREEN ══════════════════ -->
+<div class="screen" id="start">
+  <div class="start-inner">
+    <span class="brain-icon">🧠</span>
+    <h1>The Hot Seat</h1>
+    <p class="tagline">Learning &amp; Memory — Exam 2 Review</p>
+    <div class="rules">
+      <div class="rule"><span class="rule-icon">🎯</span> 10 levels — questions get harder as you climb</div>
+      <div class="rule"><span class="rule-icon">🛡️</span> Safe havens lock in your progress at Levels 4 &amp; 7</div>
+      <div class="rule"><span class="rule-icon">💡</span> Three lifelines: 50/50, Hint, and Redo</div>
+      <div class="rule"><span class="rule-icon">🔀</span> Questions shuffle — every playthrough is different</div>
+    </div>
+    <button id="start-btn">Take the Hot Seat</button>
+  </div>
+</div>
+
+<!-- ══════════════════ GAME SCREEN ══════════════════ -->
+<div class="screen hidden" id="game">
+  <div class="game-wrap">
+    <div class="main">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="topbar">
+        <div class="lifelines-row">
+          <button class="ll-btn" id="ll-fifty"><span class="ll-icon">½</span><span class="ll-label">50/50</span></button>
+          <button class="ll-btn" id="ll-hint"><span class="ll-icon">💡</span><span class="ll-label">Hint</span></button>
+          <button class="ll-btn" id="ll-redo"><span class="ll-icon">↩</span><span class="ll-label">Redo</span></button>
+        </div>
+        <div class="level-pill">Level <span id="level-num">1</span> <span style="color:var(--text3)">/10</span></div>
+      </div>
+      <div class="q-card fade-enter">
+        <div class="q-meta">
+          <span class="q-chapter" id="q-chapter">Ch. 7</span>
+          <span class="q-diff" id="q-diff">Starter</span>
+        </div>
+        <p id="q-text"></p>
+      </div>
+      <div class="choices-grid" id="choices"></div>
+      <div class="hint-bar" id="hint-bar"></div>
+      <div class="expl-panel hidden" id="expl">
+        <div class="expl-icon" id="expl-icon"></div>
+        <p id="expl-text"></p>
+      </div>
+      <div class="action-row">
+        <button id="continue-btn" class="hidden-btn">Continue &rarr;</button>
+        <button id="results-btn" class="hidden-btn">See Results</button>
+      </div>
+    </div>
+    <div class="ladder" id="ladder">
+      <div class="ladder-title">Prize Ladder</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ END SCREEN ══════════════════ -->
+<div class="screen hidden" id="end">
+  <div class="end-inner">
+    <span class="end-trophy" id="end-trophy">🏆</span>
+    <h2 id="end-title"></h2>
+    <p id="end-sub"></p>
+    <div class="end-level-badge" id="end-badge"></div>
+    <button id="restart-btn">Play Again</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════
+// QUESTION BANK  — 4 questions per level, 10 levels
+// Structure: { q, choices[4], correct(0-idx), hint, chapter, diff, expl[4] }
+// expl[i] is shown when choice i is selected (correct or wrong)
+// ═══════════════════════════════════════════════════════
+const BANK = [
+
+// ── LEVEL 1 — Starter ────────────────────────────────
+[
+{
+  q: "What does the term \"engram\" refer to?",
+  choices: ["A type of long-term memory for personally experienced events","The physical change in the brain that forms the basis of a memory trace","A unit of measurement for short-term memory capacity","The process of transferring information from STM to LTM"],
+  correct:1, chapter:"Ch. 7", diff:"Starter",
+  hint:"Think about what is physically left behind in the brain after learning occurs — the stored trace itself.",
+  expl:["That describes episodic memory, not an engram. An engram is the neural change underlying any stored memory — not a category of memory.","An engram is the physical or neural change that represents a stored memory. It is the biological substrate of memory — sometimes called a memory trace — not a category or a process.","Engram is not a measurement unit. STM capacity is often described as roughly 7 ±2 items, but that is not what an engram refers to.","The transfer from STM to LTM involves encoding and consolidation processes. An engram is the stored result of that process — the physical trace left behind."]
+},
+{
+  q: "According to the Atkinson-Shiffrin model, which memory store has the greatest capacity and the longest potential duration?",
+  choices: ["Sensory memory","Short-term memory","Long-term memory","Working memory"],
+  correct:2, chapter:"Ch. 7", diff:"Starter",
+  hint:"Which store is described as potentially unlimited in both how much it can hold and for how long?",
+  expl:["Sensory memory has very high capacity but an extremely brief duration — iconic memory lasts about half a second, echoic about 3–4 seconds.","STM is severely limited — roughly 7 ±2 items and about 20 seconds without rehearsal.","Long-term memory is considered potentially unlimited in both capacity and duration — information stored there can last a lifetime.","Working memory (Baddeley's elaboration of STM) is also limited in capacity. Long-term memory is the correct answer."]
+},
+{
+  q: "According to Fitts and Posner's model of skill acquisition, in which stage does a learner require the most conscious effort and produce the most errors?",
+  choices: ["Autonomous stage","Associative stage","Cognitive stage","Declarative stage"],
+  correct:2, chapter:"Ch. 8", diff:"Starter",
+  hint:"Think about what it feels like to try a brand-new skill for the very first time.",
+  expl:["The autonomous stage is the opposite — the skill runs automatically with minimal conscious involvement and very few errors.","The associative stage is the middle phase: errors are decreasing and performance is smoother, but some conscious effort is still needed.","The cognitive stage is the earliest and most effortful. Learners must think through each step deliberately; performance is slow and errors are frequent.","'Declarative' is a type of long-term memory (facts and episodes), not one of Fitts and Posner's three stages."]
+},
+{
+  q: "Which type of long-term memory stores personally experienced events tied to a specific time and place — your personal history?",
+  choices: ["Semantic memory","Procedural memory","Episodic memory","Implicit memory"],
+  correct:2, chapter:"Ch. 7", diff:"Starter",
+  hint:"This is sometimes called 'mental time travel' — it anchors memories to when and where they happened.",
+  expl:["Semantic memory stores general world knowledge and facts not tied to personal experience — knowing that water boils at 100°C, for example.","Procedural memory stores motor and cognitive skills — how to ride a bike, how to type. It is non-declarative (implicit).","Episodic memory stores autobiographical events — what happened, where, and when. It is the personal-history system.","Implicit memory is the broader category that includes procedural skills, priming, and conditioned responses — all expressed without conscious awareness."]
+}
+],
+
+// ── LEVEL 2 — Easy ───────────────────────────────────
+[
+{
+  q: "In Baddeley's model of working memory, which component is the \"inner voice\" — the system that rehearses verbal information to prevent it from fading?",
+  choices: ["Visuospatial sketchpad","Central executive","Episodic buffer","Phonological loop"],
+  correct:3, chapter:"Ch. 9", diff:"Easy",
+  hint:"Which component handles speech-based, verbal information — the one you use when repeating a number under your breath?",
+  expl:["The visuospatial sketchpad handles visual images and spatial information — the 'inner eye,' not the 'inner voice.'","The central executive is the attentional controller — it directs resources and coordinates the other components but does not store verbal information itself.","The episodic buffer integrates information across the other components and long-term memory into unified episodes. It is not the rehearsal component.","The phonological loop holds speech-based information and uses an articulatory rehearsal process (inner voice) to refresh it before it decays."]
+},
+{
+  q: "Which theory of emotion holds that physiological changes occur FIRST, and the conscious feeling of emotion is the result of perceiving those bodily changes?",
+  choices: ["Cannon-Bard theory","James-Lange theory","Schachter-Singer two-factor theory","Opponent process theory"],
+  correct:1, chapter:"Ch. 10", diff:"Easy",
+  hint:"\"I am afraid because I notice my heart is racing\" — which theory puts the body's reaction before the feeling?",
+  expl:["Cannon-Bard proposes that physiological arousal and subjective emotion occur simultaneously and independently — neither causes the other.","James-Lange: body changes first, emotion follows. 'I am afraid because I notice my heart is racing' — not the other way around.","Schachter-Singer holds that emotion = physiological arousal + a cognitive label. The same arousal can produce different emotions depending on how the context is interpreted.","Opponent process theory (Solomon & Corbit) is about how emotional responses are countered by an opposing rebound — it explains drug tolerance and acquired motivation, not the basic sequence of emotion."]
+},
+{
+  q: "The central executive in Baddeley's model of working memory is primarily associated with which brain region?",
+  choices: ["Hippocampus","Amygdala","Prefrontal cortex","Cerebellum"],
+  correct:2, chapter:"Ch. 9", diff:"Easy",
+  hint:"The attentional control, task-switching, and goal-maintenance functions of working memory are linked to which frontal brain region?",
+  expl:["The hippocampus is critical for forming new declarative (episodic and semantic) memories — not for working memory control.","The amygdala modulates emotional memory consolidation. It is not the seat of working memory control.","The prefrontal cortex — especially the dorsolateral PFC — supports the attentional control, task-switching, and goal-maintenance functions of the central executive.","The cerebellum is involved in motor learning, timing, and error-correction — not in working memory."]
+},
+{
+  q: "Which memory system stores general world knowledge — facts, concepts, and meanings — that are not tied to any specific personal experience?",
+  choices: ["Episodic memory","Procedural memory","Semantic memory","Working memory"],
+  correct:2, chapter:"Ch. 7", diff:"Easy",
+  hint:"You know the capital of France without necessarily remembering when or where you learned it. Which system holds that kind of knowledge?",
+  expl:["Episodic memory stores personally experienced events tied to a time and place — your memory of learning something, not the knowledge itself.","Procedural memory stores skills and habits — how to do things, not what things mean.","Semantic memory is the general knowledge store — facts, concepts, and meanings without a specific learning episode attached.","Working memory is a temporary active workspace for currently relevant information — not a long-term knowledge store."]
+}
+],
+
+// ── LEVEL 3 — Easy ───────────────────────────────────
+[
+{
+  q: "A child yawns when her parent yawns. No new conditioning occurred, no goal is being pursued, and no behavior change resulted — just an automatic \"catching\" of the other person's state. This is an example of:",
+  choices: ["Stimulus enhancement","Emulation","Emotional contagion","Social conformity"],
+  correct:2, chapter:"Ch. 11", diff:"Easy",
+  hint:"No learning, no goal, no new CS-CR relationship — just automatic state-sharing between individuals.",
+  expl:["Stimulus enhancement occurs when a model's behavior draws the observer's attention to an object or location. A yawn doesn't direct attention to a stimulus.","Emulation involves pursuing the same goal as a model through one's own method. There is no goal here — just automatic state-sharing.","Emotional contagion: the automatic, direct transmission of an emotional or physiological state from one individual to another — no learning, no goal, no new conditioned response required.","Social conformity involves adopting behaviors to match group norms. Contagious yawning is reflexive and automatic, not norm-driven."]
+},
+{
+  q: "Which social learning mechanism involves an observer pursuing the same GOAL as a model but using their OWN METHOD — rather than copying the exact action sequence?",
+  choices: ["True imitation","Emulation","Observational conditioning","Social conformity"],
+  correct:1, chapter:"Ch. 11", diff:"Easy",
+  hint:"The diagnostic question is: 'Same goal, different method?' — which mechanism does that describe?",
+  expl:["True imitation involves copying both the goal AND the exact action sequence. If only the goal is adopted — not the method — it is emulation, not imitation.","Emulation captures the goal without copying the action sequence. The observer achieves the same outcome through their own means. Same goal, different method.","Observational conditioning involves acquiring a conditioned emotional response by watching a model's reactions — it is a form of classical conditioning, not goal pursuit.","Social conformity is about matching group norms — driven by social pressure, not by observing and adopting a specific model's goal."]
+},
+{
+  q: "In Bandura's Bobo doll studies, children who watched an adult model be rewarded for aggression showed more aggressive behavior than those who watched the model be punished. This demonstrates:",
+  choices: ["Emotional contagion — the children automatically caught the model's aggressive state","Stimulus enhancement — the doll directed the children's attention","Vicarious reinforcement — observing a model's reward increases the observer's likelihood of that behavior","Observational conditioning — the children acquired a conditioned emotional response to the doll"],
+  correct:2, chapter:"Ch. 11", diff:"Easy",
+  hint:"The children didn't receive rewards themselves — they watched a model receive them. What is it called when observed outcomes shape behavior?",
+  expl:["Emotional contagion involves automatic state-sharing. The children were learning from the consequences the model received — not 'catching' aggression emotionally.","Stimulus enhancement means attention was drawn to an object. While the doll is involved, the key mechanism is the observed outcome (reward vs. punishment).","Vicarious reinforcement: seeing a model rewarded makes the observer more likely to perform that behavior, even without direct personal reward. A foundational Bandura finding.","Observational conditioning involves acquiring a conditioned emotional response — like fear — through watching a model react to a CS. This is about aggression following observed reward."]
+},
+{
+  q: "A rat watches another rat receive food after pressing a lever. The observer rat then approaches the lever and, through its own trial and error, independently learns to press it. This is best described as:",
+  choices: ["True imitation — the observer copied the model's exact lever-pressing action","Emulation — the observer pursued the same goal through its own method","Stimulus enhancement — the model drew the observer's attention to the lever","Emotional contagion — the model's excited state was transmitted to the observer"],
+  correct:2, chapter:"Ch. 11", diff:"Easy",
+  hint:"The model's behavior directed attention to a specific object. The observer then independently figured out what to do with it.",
+  expl:["True imitation requires copying the exact action sequence. Here, the rat independently discovered lever-pressing — the specific action was not transmitted from model to observer.","Emulation involves pursuing the same goal as the model. Here the behavior after noticing the lever was fully self-generated through trial and error — stimulus enhancement is the more parsimonious explanation.","Stimulus enhancement: the model's behavior directed attention to the lever as a relevant object. The observer then independently discovered how to interact with it. The pressing behavior was self-taught, not copied.","Emotional contagion involves automatic state transfer — the observer 'catches' the model's feeling. This doesn't describe attention being drawn to an object or location."]
+}
+],
+
+// ── LEVEL 4 — Medium (Safe Haven) ────────────────────
+[
+{
+  q: "A student deliberately studies for her exam in the same room where the test will be held. On exam day she outperforms classmates who studied elsewhere, even with identical study time. This result best illustrates:",
+  choices: ["Transfer-appropriate processing","The spacing effect","Encoding specificity","Elaborative rehearsal"],
+  correct:2, chapter:"Ch. 7", diff:"Medium",
+  hint:"The physical context of the room was present at both encoding and retrieval — which principle predicts that match improves recall?",
+  expl:["Transfer-appropriate processing refers to matching the type of cognitive processing at encoding to the demands of the retrieval test. It is about processing type, not physical context.","The spacing effect refers to distributing practice over time for better long-term retention — about scheduling, not context matching.","Encoding specificity: memory is best when retrieval conditions match encoding conditions. The room serves as a retrieval cue that was present at encoding.","Elaborative rehearsal is connecting new material to existing knowledge during encoding — it refers to processing depth, not context."]
+},
+{
+  q: "A student studies Spanish vocabulary, then immediately studies French vocabulary. When tested on Spanish later, recall is noticeably worse. This is an example of:",
+  choices: ["Proactive interference — old Spanish learning disrupted new French learning","Retroactive interference — new French learning disrupted memory for Spanish","Source monitoring error — the student confused which language each word belonged to","Encoding failure — the Spanish words were never fully consolidated"],
+  correct:1, chapter:"Ch. 7", diff:"Medium",
+  hint:"New learning disrupts old learning, or old learning disrupts new? Think about which direction the interference travels.",
+  expl:["Proactive interference goes in the opposite direction — old material interferes with new learning. If anything, Spanish would proactively interfere with French, not the other way around.","Retroactive interference: new learning disrupts memory for previously learned material. French came after Spanish and interfered backward in time with Spanish recall.","A source monitoring error would involve remembering a word but misattributing which language it belongs to. The question describes impaired recall overall — not misattribution.","Encoding failure means information was never stored. But the question implies recall is 'worse,' suggesting some learning occurred — interference is the better explanation."]
+},
+{
+  q: "A novelist reads an article and later writes a scene using the article's key concept, genuinely believing the idea is her own. She has no memory of reading the article. This is an example of:",
+  choices: ["Retroactive interference from subsequent reading","Encoding failure — the source was never stored in the first place","Source monitoring error — also called cryptomnesia","Semantic memory overwriting episodic memory"],
+  correct:2, chapter:"Ch. 7", diff:"Medium",
+  hint:"The content of the article was remembered and used — but the fact that it came from an external source was forgotten. What kind of failure is this?",
+  expl:["Retroactive interference involves new learning disrupting prior memories over time — not the misattribution of a memory's origin.","If encoding had completely failed, she would have no access to the content at all. Cryptomnesia involves the content being stored but the source attribution being lost.","Cryptomnesia is a source monitoring failure: a person uses someone else's idea while genuinely believing it is their own — because memory for the source has been lost, even though the content remains.","This is not a recognized mechanism. The error here is specifically about losing track of where information came from — a classic source monitoring failure."]
+},
+{
+  q: "A teacher asks students to think about each vocabulary word's meaning, relate it to a personal memory, and use it in a sentence. This produces better retention than simply having students copy words 10 times. This is predicted by:",
+  choices: ["Encoding specificity","The spacing effect","Levels of processing theory","Transfer-appropriate processing"],
+  correct:2, chapter:"Ch. 7", diff:"Medium",
+  hint:"Shallow, repetitive processing vs. deep, meaningful processing — which theory predicts that meaning produces better memory?",
+  expl:["Encoding specificity predicts that matching encoding and retrieval contexts improves recall — it is about context, not depth of processing.","The spacing effect concerns the timing of practice sessions. This question is about the quality of a single processing episode, not scheduling.","Levels of processing (Craik & Lockhart): deeper, more meaningful processing at encoding produces more durable memory traces. Semantic encoding outperforms structural/repetitive encoding.","Transfer-appropriate processing predicts that encoding type should match retrieval test type. It does not specifically explain why deeper semantic processing is generally superior."]
+}
+],
+
+// ── LEVEL 5 — Medium ─────────────────────────────────
+[
+{
+  q: "Two groups practice dart throwing for the same total time. Group A practices for 2 hours straight; Group B practices for 30 minutes per day over 4 days. Tested six weeks later, who performs better — and why?",
+  choices: ["Group A — sustained concentration builds stronger motor traces","Group B — spaced practice produces superior long-term retention","They perform equally — total practice time is the only variable that matters","Group A — fatigue from short sessions impairs consolidation for Group B"],
+  correct:1, chapter:"Ch. 8", diff:"Medium",
+  hint:"Which schedule allows sleep-dependent consolidation between sessions, and turns each session into a retrieval attempt?",
+  expl:["Sustained focus within a massed session does not compensate for the lack of consolidation intervals. Group A will outperform early but retention drops steeply.","Spaced practice allows sleep-dependent consolidation between sessions and turns each session into a retrieval attempt that strengthens the memory trace — producing markedly better long-term retention.","Total time is necessary but not sufficient. How practice is distributed matters enormously. This is one of the most replicated findings in the learning literature.","Brief sessions do not impair consolidation. The intervals between sessions are precisely where consolidation happens — an advantage for Group B, not a liability."]
+},
+{
+  q: "An experienced pianist switches to a new instrument with slightly different key spacing. During the adjustment period, her performance is actually worse than a student who has only ever played the new instrument. This illustrates:",
+  choices: ["Positive transfer — prior skill facilitates new learning","Massed practice effects reducing transfer efficiency","Negative transfer — the overlearned motor program interferes with acquiring the new skill","The autonomous stage breaking down under novel conditions"],
+  correct:2, chapter:"Ch. 8", diff:"Medium",
+  hint:"The old, highly practiced skill is actively making it HARDER to learn the new one. What type of transfer is that?",
+  expl:["Positive transfer would mean prior skill helps — but here it hurts. When two tasks share surface similarity but require different responses, negative transfer is common.","Massed practice effects concern learning within sessions — not the interference of old skills on new ones.","Negative transfer: a highly automatized motor program (the existing piano technique) actively competes with and disrupts acquisition of a slightly different motor pattern. The more practiced the old skill, the stronger the interference.","The autonomous stage is being disrupted, but the mechanism is negative transfer from an old overlearned skill — not the autonomous stage 'breaking down' spontaneously."]
+},
+{
+  q: "A patient with hippocampal amnesia participates in a mirror-tracing task over ten daily sessions. Each session, she sincerely insists she has never done the task before. Yet her performance improves steadily across all ten sessions. This finding most directly supports:",
+  choices: ["Semantic memory being independent of the hippocampus","The double dissociation between declarative and procedural memory","Source monitoring errors affecting only episodic retrieval","The power law of practice operating entirely outside conscious awareness"],
+  correct:1, chapter:"Ch. 8", diff:"Medium",
+  hint:"She learns the skill but has no memory of learning it. What does this reveal about the two memory systems and the brain regions that support them?",
+  expl:["Semantic memory independence from the hippocampus is a related concept, but the striking finding here is procedural learning occurring without any conscious memory — that is the dissociation.","The hippocampus is required for conscious episodic memory (remembering the sessions), but procedural/skill memory (mirror-tracing improvement) is hippocampus-independent — stored in the basal ganglia and cerebellum. A classic double dissociation.","Source monitoring errors involve misattributing the source of a memory. This patient has no episodic memory of the sessions at all — not a misattribution, but a complete absence of explicit recall.","While the power law does apply, the conceptually critical point is the dissociation between the systems underlying skill improvement and those underlying memory for the practice sessions."]
+},
+{
+  q: "A golf coach tells a professional who has played for 20 years: \"Stop analyzing your swing — just trust it.\" This advice is consistent with which principle?",
+  choices: ["Elaborative rehearsal should be reserved for declarative learning, not motor skills","Forcing conscious attention back onto an automatized skill disrupts its execution","Variable practice promotes flexible transfer to novel conditions","The cognitive stage requires explicit attention to technique"],
+  correct:1, chapter:"Ch. 8", diff:"Medium",
+  hint:"Why would deliberate analytical attention HURT the performance of an expert? What happens when an autonomous skill is re-cognitivized?",
+  expl:["Elaborative rehearsal is a principle about encoding depth for declarative memory — not relevant to motor skill performance.","An autonomous skill runs smoothly without conscious monitoring. Forcing deliberate analytical attention back onto the skill — re-cognitivizing — disrupts the motor program. This is 'paralysis by analysis.'","Variable practice (practicing in varied conditions) builds flexible transfer. It is a training principle, not a performance principle.","The cognitive stage does benefit from explicit attention during early learning. But this golfer is in the autonomous stage — the advice is to get OUT of conscious analysis."]
+}
+],
+
+// ── LEVEL 6 — Medium ─────────────────────────────────
+[
+{
+  q: "A student tries to remember a phone number by repeating it silently. While doing so, an experimenter asks him to say \"the the the\" out loud repeatedly. His phone number memory collapses almost immediately. The best explanation is:",
+  choices: ["The visuospatial sketchpad cannot handle verbal and spatial tasks simultaneously","Articulatory suppression — overt repetition blocks the phonological loop's rehearsal process","The central executive's attentional capacity is entirely consumed by the secondary task","The episodic buffer's integrative capacity has been exceeded"],
+  correct:1, chapter:"Ch. 9", diff:"Medium",
+  hint:"Saying words out loud occupies a specific rehearsal process in a specific WM component. Which component and which process?",
+  expl:["The visuospatial sketchpad handles visual and spatial information. A phone number is verbal — the phonological loop, not the sketchpad, is disrupted.","Articulatory suppression: saying an irrelevant word aloud occupies the articulatory rehearsal process (inner voice), making it impossible to refresh the phone number in the phonological store. The number decays.","Central executive load is also increased, but the specific and direct mechanism is articulatory suppression of the phonological rehearsal loop — that is the targeted effect.","The episodic buffer integrates multi-modal information. It is not the system being directly blocked by overt articulation."]
+},
+{
+  q: "A patient performs well when simply holding a list of words in mind for a few seconds. But she struggles badly when she must hold the same list while simultaneously rearranging the words alphabetically. The deficit most likely involves:",
+  choices: ["The phonological loop's storage capacity — the list exceeds her store","The visuospatial sketchpad — the spatial rearrangement demand overloads it","The manipulation and updating function of the central executive","The episodic buffer — integration across memory systems has failed"],
+  correct:2, chapter:"Ch. 9", diff:"Medium",
+  hint:"She can maintain information passively — that works fine. It is the additional demand to manipulate what is held that breaks down. Which function is that?",
+  expl:["If the phonological loop's storage were the problem, she would fail both tasks — she cannot hold the list passively either. But maintenance is intact. The deficit is in manipulating, not storing.","Rearranging words alphabetically is a verbal and semantic operation, not a spatial one. The visuospatial sketchpad is not the relevant system.","Holding information passively uses the phonological store. Rearranging while holding adds a manipulation demand — a central executive function. The dissociation between intact maintenance and impaired manipulation is a hallmark of executive deficits.","The episodic buffer integrates information from multiple sources. This task is within the verbal domain and does not require cross-modal integration."]
+},
+{
+  q: "Research consistently shows that people with higher working memory capacity outperform those with lower capacity on complex reasoning, reading comprehension, and fluid intelligence tests. The best explanation is:",
+  choices: ["WM capacity is synonymous with intelligence — they are the same construct","High WM capacity means information is processed faster throughout the brain","High WM capacity supports better maintenance of goal representations while filtering out irrelevant distractors","High WM capacity indicates larger long-term memory stores"],
+  correct:2, chapter:"Ch. 9", diff:"Medium",
+  hint:"What exactly does working memory DO that would help with complex reasoning? Think about goals, distractors, and maintaining focus.",
+  expl:["WM and intelligence are strongly correlated but not identical. WM is one of the best cognitive predictors of fluid intelligence, but other factors also contribute.","Processing speed is a separate construct from WM capacity. WM is not simply about how fast information is processed.","The current leading account: WM capacity allows people to keep goals and relevant information active while resisting interference from distractors — essential for complex reasoning and comprehension.","WM capacity is a measure of active short-term maintenance, not of long-term storage size. These are distinct systems."]
+},
+{
+  q: "A patient scores normally on IQ tests and standard working memory tasks, but family reports he is now impulsive, socially inappropriate, and unable to make sound everyday decisions — even small ones. His task-switching and planning on cognitive tests are intact. This profile most closely resembles:",
+  choices: ["Dysexecutive syndrome — frontal perseveration and planning failure","Orbitofrontal cortex damage — emotional regulation and value-based decision-making disrupted","ADHD — regulatory and developmental working memory deficit","Schizophrenia — selective DLPFC deficit affecting WM manipulation"],
+  correct:1, chapter:"Ch. 9", diff:"Medium",
+  hint:"Normal IQ, normal WCST, but social behavior and real-world judgment are shattered. Which region — not the dorsolateral PFC — controls emotion-guided decisions?",
+  expl:["Dysexecutive syndrome features perseveration, poor planning, and task-switching failure. This patient has no difficulty with task-switching or planning — the deficit is emotional and value-based.","The orbitofrontal cortex is critical for using emotional signals in decision-making and for social/impulse regulation. Damage here produces 'acquired sociopathy' — intact cognition but profoundly impaired real-world judgment. The Elliot / Phineas Gage profile.","ADHD is a developmental regulatory deficit with attentional and impulse-control features — not the specific 'normal IQ + shattered value-based decisions' pattern described here.","Schizophrenia features a selective DLPFC deficit — primarily affecting working memory manipulation under high load. This patient's intact cognitive tests rule that out."]
+}
+],
+
+// ── LEVEL 7 — Hard (Safe Haven) ───────────────────────
+[
+{
+  q: "An eyewitness to a robbery can describe the gun in vivid detail but cannot identify the perpetrator's face, clothing, or any other contextual details. This memory pattern is best explained by:",
+  choices: ["Source monitoring error — the witness confused details from multiple events","State-dependent memory — arousal level differed between encoding and retrieval","The weapon focus effect — extreme arousal narrowed attention to the threat, impairing peripheral encoding","Retroactive interference — post-event questioning overwrote the original memory"],
+  correct:2, chapter:"Ch. 10", diff:"Hard",
+  hint:"Under extreme threat-related arousal, attention narrows to the most dangerous stimulus in the scene. What is this called — and what does it cost?",
+  expl:["A source monitoring error involves misattributing the origin of a memory. Here the witness simply has no memory of peripheral details — not a misattribution.","State-dependent memory concerns the match between internal state at encoding and retrieval. Weapon focus is about attentional narrowing during encoding — a different mechanism.","The weapon focus effect: under extreme arousal, attention narrows to the most threatening stimulus. Peripheral details — including the perpetrator's face — are poorly encoded because attentional resources were not allocated to them.","Retroactive interference from post-event questioning is real, but the question specifies a recall pattern that emerged naturally — not one caused by subsequent questioning."]
+},
+{
+  q: "A depressed individual recalls more negative memories from the past month than positive ones, even though their journal shows the month had roughly equal numbers of positive and negative events. This is best explained by:",
+  choices: ["State-dependent memory — encoding and retrieval mood states match, facilitating recall","Mood-congruent memory — current mood biases the content of what is retrieved","Retroactive interference — recent negative events have blocked access to positive memories","Source monitoring failure — positive memories are being misattributed to other time periods"],
+  correct:1, chapter:"Ch. 10", diff:"Hard",
+  hint:"The current emotional state is filtering WHAT memories come to mind — which specific mechanism describes this content bias?",
+  expl:["State-dependent memory involves a match between the physiological/psychological state at encoding AND at retrieval. It does not specifically predict a content bias toward mood-matching memories.","Mood-congruent memory: current emotional state preferentially activates and facilitates retrieval of memories with matching emotional content. A sad mood makes sad memories more accessible.","Retroactive interference involves new learning disrupting prior memories. The mechanism here is current mood shaping which memories are preferentially retrieved — not new learning causing forgetting.","Source monitoring failure would involve remembering a positive event but misattributing when or where it occurred. The deficit here is in retrieving positive memories at all, not in attributing their source."]
+},
+{
+  q: "A woman who has lived in Japan for 15 years has gradually adopted local customs, dress, and social behaviors — not because any particular person modeled them for her, but because those behaviors are normative in her community. This is best classified as:",
+  choices: ["Emulation — she is pursuing the same social goals through her own methods","True imitation — she copied behaviors she observed in those around her","Observational conditioning — she acquired conditioned emotional responses to local cultural stimuli","Social conformity — she adopted behaviors to fit the norms of the group"],
+  correct:3, chapter:"Ch. 11", diff:"Hard",
+  hint:"No specific model, no specific action sequence copied, no conditioned emotional response — just gradual adoption of what the group does. Which mechanism?",
+  expl:["Emulation involves an observer watching a specific model and pursuing the same goal through their own method. There is no specific model here — the behavior change is diffuse and norm-driven.","True imitation requires copying the exact actions of a specific model. Here the changes are gradual, distributed across many people and situations — not copying a specific model.","Observational conditioning involves acquiring a new conditioned emotional response by watching a model react to a CS. Adapting cultural behavior to fit a social environment is about norms, not conditioned emotional responses.","Social conformity involves adopting behaviors, attitudes, or appearances to match the norms of a group — driven by social pressure and group membership rather than copying a specific model or acquiring a new CR."]
+},
+{
+  q: "A teenager watches her older sibling get grounded for skipping class. She decides she will never skip class. Bandura would describe the mechanism as:",
+  choices: ["True imitation — she copies the observed behavior of attending class","Emulation — she pursues the same goal of staying out of trouble through a different method","Vicarious punishment — observing a model's negative outcome reduces the observer's own likelihood of that behavior","Observational conditioning — she acquired a conditioned fear of missing class"],
+  correct:2, chapter:"Ch. 11", diff:"Hard",
+  hint:"The key is the CONSEQUENCE the model received — not the behavior being copied or a conditioned response being formed.",
+  expl:["True imitation involves copying a specific action sequence. The teenager is not imitating skipping class — she is avoiding it in response to what she saw happen.","Emulation involves pursuing the same goal as a model through one's own method. Here the teenager is learning from the model's negative outcome — not pursuing the model's goal.","Vicarious punishment: the observer witnesses a model receive a negative consequence, which decreases the observer's own tendency to perform that behavior. The behavior need not be directly experienced.","Observational conditioning would produce a conditioned emotional response to a CS. While some anxiety might result, the primary mechanism here is the observed punishment outcome modifying future behavior."]
+}
+],
+
+// ── LEVEL 8 — Hard ───────────────────────────────────
+[
+{
+  q: "A researcher wants to study a form of learning that (1) is expressed through behavior without conscious awareness, (2) depends on the basal ganglia and cerebellum rather than the hippocampus, and (3) benefits from spaced practice over multiple sessions. Which type of memory is she studying?",
+  choices: ["Episodic memory","Semantic memory","Procedural / skill memory","Source memory"],
+  correct:2, chapter:"Ch. 8", diff:"Hard",
+  hint:"All three criteria point to one system: implicit, basal-ganglia/cerebellum-dependent, and spacing-sensitive. Which memory type checks all three?",
+  expl:["Episodic memory is explicit — it requires conscious access and is hippocampus-dependent. It does not fit criteria 1 or 2.","Semantic memory is also explicit and hippocampus-dependent for initial encoding. It does not fit criteria 1 or 2.","Procedural memory checks all three: implicit (no conscious awareness), basal ganglia and cerebellum dependent, and shows a clear benefit from spaced practice across sessions.","Source memory is a component of episodic memory — remembering where or how information was acquired. It is explicit and hippocampus-dependent."]
+},
+{
+  q: "A patient can fluently describe her apartment's layout from memory and solve spatial puzzles easily. But she cannot hold a phone number in mind for more than a few seconds, even while repeating it. This selective deficit most directly implicates:",
+  choices: ["The visuospatial sketchpad — spatial processing is disrupted","The phonological loop — verbal short-term storage is specifically impaired","The central executive — attentional resources cannot be divided","The episodic buffer — cross-modal integration has failed"],
+  correct:1, chapter:"Ch. 9", diff:"Hard",
+  hint:"The dissociation is spatial WM intact vs. verbal WM failing. Which WM component handles verbal, speech-based short-term storage?",
+  expl:["The visuospatial sketchpad is clearly intact — she can navigate from memory and solve spatial puzzles. The deficit is verbal, not spatial.","A dissociation between intact visuospatial WM and impaired verbal WM points directly to the phonological loop. The phonological store's rapid decay without rehearsal explains the phone number failure.","Central executive impairment would produce broad attentional deficits affecting both verbal and spatial tasks. Here the deficit is selective to verbal short-term storage.","The episodic buffer integrates multi-modal information. If impaired, she would struggle with tasks requiring verbal + visual integration. The problem here is purely verbal short-term storage."]
+},
+{
+  q: "A student who studies while anxious performs better on exams when tested in an anxious state than when calm. A classmate who is depressed consistently recalls more negative autobiographical memories than positive ones. The first student illustrates ___, while the second illustrates ___:",
+  choices: ["Mood-congruent memory; state-dependent memory","State-dependent memory; mood-congruent memory","Encoding specificity; transfer-appropriate processing","Retroactive interference; proactive interference"],
+  correct:1, chapter:"Ch. 10", diff:"Hard",
+  hint:"One of these is about the internal STATE matching between encoding and retrieval. The other is about emotional CONTENT being biased by current mood. Which is which?",
+  expl:["These are reversed. Matching internal states between encoding and retrieval is state-dependent memory; biased content retrieval based on current mood is mood congruence.","State-dependent memory: the anxious student's internal state at retrieval matches encoding — recall is best when states match. Mood-congruent memory: the depressed student's current mood preferentially activates sad memories — a content bias based on mood.","Encoding specificity is a broader principle about context matching. Transfer-appropriate processing is about matching encoding type to test type. Neither is the specific label for these phenomena.","Retroactive and proactive interference involve new and old learning competing with each other — they are not about mood or emotional state effects on memory."]
+},
+{
+  q: "A veteran who experienced a traumatic combat event now reacts with intense fear and hyperarousal to stimuli completely unrelated to combat — certain smells, crowded spaces, loud music. Which combination of concepts best explains this pattern?",
+  choices: ["Mood-congruent memory + episodic memory consolidation failure","Extreme sensitization (PTSD) + amygdala hyperactivation and reduced PFC inhibitory control","State-dependent memory + retroactive interference from subsequent trauma processing","Observational conditioning + vicarious reinforcement of the fear response"],
+  correct:1, chapter:"Ch. 10", diff:"Hard",
+  hint:"A single trauma producing lifelong, widespread fear amplification to many unrelated stimuli. Which framework — and which neural mechanism — best fits?",
+  expl:["Mood-congruent memory and consolidation failure do not explain hyperarousal to unrelated stimuli. PTSD is primarily a sensitization and fear-generalization phenomenon.","PTSD involves extreme sensitization: a single highly emotional event produces lifelong amplification of responses to many stimuli. The amygdala becomes hyperactivated and the PFC's normal inhibitory control over the amygdala is diminished — producing widespread, stimulus-generalized fear.","State-dependent memory involves recall being better when retrieval state matches encoding state. It does not explain hyperarousal to unrelated stimuli.","Observational conditioning and vicarious reinforcement are social learning mechanisms. PTSD results from direct personal trauma, not from watching a model experience it."]
+}
+],
+
+// ── LEVEL 9 — Hard ───────────────────────────────────
+[
+{
+  q: "A patient with extensive damage to the dorsolateral prefrontal cortex (DLPFC) is administered the Wisconsin Card Sorting Task. Which performance pattern would you most expect?",
+  choices: ["Complete inability to encode any sorting rules — working memory storage fails immediately","Normal performance followed by complete amnesia for the task","Perseveration errors — continuing to apply the old sorting rule despite negative feedback","Rapid correct rule-switching but impaired maintenance of rules between switches"],
+  correct:2, chapter:"Ch. 9", diff:"Hard",
+  hint:"DLPFC damage impairs the ability to flexibly update behavioral strategy when rules change. What specific error pattern does that produce on the WCST?",
+  expl:["If storage were the issue, the patient would fail from the very first trial. DLPFC patients typically learn the initial rule — the breakdown occurs when the rule changes.","Amnesia for the task would indicate hippocampal damage, not DLPFC damage. DLPFC impairs executive control, not declarative memory consolidation.","DLPFC damage produces the hallmark WCST profile: the patient learns the initial rule, but when it changes, they perseverate — repeatedly applying the now-incorrect rule despite 'Wrong' feedback.","This describes the opposite of the DLPFC deficit. Patients with DLPFC damage cannot let go of the old rule — they do not rapidly switch correctly."]
+},
+{
+  q: "Neuroimaging studies show that patients with schizophrenia exhibit greater DLPFC underactivation compared to healthy controls, and this underactivation grows more pronounced as n-back task load increases from 1-back to 2-back and higher. The most direct cognitive consequence is:",
+  choices: ["Impaired storage of emotional memories due to amygdala disconnection","Selective impairment of working memory manipulation and updating as memory load increases","Failure of the phonological loop regardless of task difficulty","Loss of episodic memories formed prior to illness onset"],
+  correct:1, chapter:"Ch. 9", diff:"Hard",
+  hint:"The underactivation worsens WITH increasing load. What WM function becomes progressively more impaired as the cognitive demand rises?",
+  expl:["While schizophrenia involves amygdala abnormalities, the n-back and DLPFC findings are specifically about working memory manipulation — not emotional memory storage.","The DLPFC supports active manipulation of information. The load-dependent underactivation in schizophrenia specifically predicts steeper impairment on higher-demand tasks (2-back, 3-back) than low-demand tasks — exactly the empirical pattern.","Phonological loop failure regardless of load would predict equally poor performance on 1-back and 2-back. The load-dependent pattern points to executive manipulation demands, not basic storage.","Loss of prior episodic memories would implicate hippocampal damage. Schizophrenia's working memory deficit is about online manipulation, not long-term episodic storage."]
+},
+{
+  q: "A patient can acquire conditioned fear responses normally — when a stimulus is paired with an aversive outcome, she shows a strong fear reaction to that stimulus. But she has absolutely no conscious memory of the conditioning trials having taken place. Which structure is most likely damaged?",
+  choices: ["Amygdala — which stores the conditioned fear response","Hippocampus — needed for explicit recall of the conditioning episodes, not for the fear response itself","Prefrontal cortex — needed to regulate and express emotional responses","Basal ganglia — which mediates all implicit learning including emotional conditioning"],
+  correct:1, chapter:"Ch. 9", diff:"Hard",
+  hint:"The emotional response is there (which structure is intact?), but conscious memory of the learning is gone (which structure is damaged?)",
+  expl:["If the amygdala were damaged, the conditioned fear response itself would be absent or impaired — she would not show the fear reaction. But her fear acquisition is intact.","The amygdala mediates fear response acquisition (intact); the hippocampus is needed to form an explicit episodic memory of the conditioning sessions (damaged). Fear without memory of learning it is a classic hippocampal amnesia finding.","PFC damage would affect regulation and inhibition of emotional responses — not the ability to acquire them. Her conditioning is normal; acquisition is intact.","The basal ganglia mediates procedural and motor habit learning. Conditioned fear responses are primarily amygdala-mediated, not basal-ganglia-mediated."]
+},
+{
+  q: "A child with ADHD and a patient with a focal DLPFC lesion both show working memory difficulties. Which feature would most clearly distinguish the ADHD profile from the focal lesion profile?",
+  choices: ["Only the ADHD child shows any difficulty holding information in mind at all","Only the DLPFC patient shows perseveration on the Wisconsin Card Sorting Task","The ADHD child has intact spatial WM but the DLPFC patient does not","The ADHD child loses information specifically when distracted; the DLPFC patient shows broader planning and switching failures"],
+  correct:3, chapter:"Ch. 9", diff:"Hard",
+  hint:"ADHD is developmental and primarily attentional/regulatory. A focal DLPFC lesion produces broader, more severe executive failures. What distinguishes these profiles most cleanly?",
+  expl:["Both profiles involve difficulty holding information in mind. The distinction is in mechanism, severity, and breadth — not in whether storage works at all.","While DLPFC patients do show WCST perseveration, ADHD patients also show some perseverative tendencies. This is not the cleanest distinguishing feature.","Both ADHD and DLPFC damage can affect spatial and verbal WM. The modality of WM affected is not the cleanest distinguishing feature between these profiles.","ADHD's WM deficit is primarily regulatory and attentional — information is lost when competing stimuli pull attention away. DLPFC lesions produce broader, more severe executive deficits: perseveration, poor multi-step planning, and rigid task-switching failures."]
+}
+],
+
+// ── LEVEL 10 — Expert (Champion) ─────────────────────
+[
+{
+  q: "A skill learned through massed practice has reached the autonomous stage and is now being performed under high social evaluation pressure. Based on principles from Chapters 8 and 9, which combination of factors most threatens performance at this moment?",
+  choices: ["Negative transfer from similar skills + reduced phonological loop capacity under stress","Re-cognitivizing the skill under social pressure + limited central executive resources available for conscious monitoring","Retroactive interference from episodic memories + visuospatial sketchpad overload","Encoding specificity mismatch + reduced sleep-dependent consolidation in the moment"],
+  correct:1, chapter:"Ch. 8–9", diff:"Expert",
+  hint:"Two mechanisms from different chapters are colliding: one about what happens when you consciously monitor an automatized skill, and one about working memory's limited capacity.",
+  expl:["Negative transfer comes from prior different skills — not relevant to performance under social pressure. Phonological loop capacity is not the limiting factor for motor skill execution.","Social evaluation pressure triggers self-focused attention — the performer begins consciously monitoring the automatized skill (re-cognitivizing), pushing it back toward the cognitive stage. Simultaneously, central executive resources devoted to self-monitoring are unavailable for performance. This is 'paralysis by analysis' — Ch. 8 and Ch. 9 in direct collision.","Retroactive interference from episodic memories is not the mechanism here. Visuospatial overload could be minor, but the primary mechanisms are re-cognitivization and executive load.","Encoding specificity and sleep-dependent consolidation affect long-term learning — they are not active mechanisms during a live performance event."]
+},
+{
+  q: "Observers watch a model press a button with her forehead (not her hands) to illuminate a box. In Condition A, the model's hands are visibly free. In Condition B, the model's hands are visibly occupied (holding a blanket). Observers in Condition A copy the forehead press; those in Condition B mostly use their hands. What does this reveal about imitation?",
+  choices: ["True imitation is automatic and not influenced by the observer's reasoning about the model","Humans selectively imitate exact actions when they infer the action was intentional and not situationally constrained","Emulation only occurs when the observer cannot identify the model's goal","Social conformity pressure drives exact action copying whenever a model is present"],
+  correct:1, chapter:"Ch. 11", diff:"Expert",
+  hint:"The only thing that changed between conditions was what observers could INFER about why the model used her forehead. What does that tell us about imitation?",
+  expl:["The finding directly contradicts this — imitation IS affected by the observer's reasoning. Conditions A and B differ only in what observers can infer about the model's intention.","When the model's hands are free, observers infer the forehead press was intentional — so they copy it exactly (true imitation). When hands are occupied, observers infer it was situationally forced — so they use the most efficient method (emulation). Imitation is modulated by inference about intentionality.","Observers in both conditions clearly understood the model's goal (illuminate the box). The shift from imitation to emulation was driven by inference about intent, not inability to identify the goal.","Social conformity is about group-norm adoption. The shift to emulation in Condition B directly contradicts the idea that a model's presence automatically drives exact copying."]
+},
+{
+  q: "A clinician sees three patients. Patient 1: perseveration and planning deficits, intact emotional regulation. Patient 2: impulsive, socially inappropriate, normal WCST performance. Patient 3: intact 1-back performance, impaired 2-back and higher. Which matching is correct?",
+  choices: ["Patient 1 = schizophrenia; Patient 2 = dysexecutive syndrome; Patient 3 = ADHD","Patient 1 = ADHD; Patient 2 = orbitofrontal damage; Patient 3 = schizophrenia","Patient 1 = dysexecutive syndrome; Patient 2 = orbitofrontal damage; Patient 3 = schizophrenia","Patient 1 = schizophrenia; Patient 2 = ADHD; Patient 3 = dysexecutive syndrome"],
+  correct:2, chapter:"Ch. 9", diff:"Expert",
+  hint:"Work through each patient: Patient 1 has perseveration + planning (not emotional). Patient 2 has emotional/social dysfunction (intact WCST). Patient 3 has load-dependent WM failure.",
+  expl:["Schizophrenia's profile is load-dependent WM impairment — not perseveration and planning failure. And ADHD is not the orbitofrontal/emotional dysfunction profile.","ADHD is a developmental regulatory deficit — not the perseveration and multi-step planning failure defining Patient 1. Patient 1 is dysexecutive syndrome.","Patient 1's perseveration + planning failure with intact emotional regulation = dysexecutive syndrome (DLPFC). Patient 2's impulsivity + social inappropriateness + normal WCST = orbitofrontal damage (Elliot profile). Patient 3's load-dependent breakdown (intact 1-back, failing 2-back+) = the selective DLPFC manipulation deficit in schizophrenia.","Dysexecutive syndrome (Patient 1) is not the schizophrenia profile. Schizophrenia's signature is load-dependent WM failure — not perseveration and planning breakdown."]
+},
+{
+  q: "A classmate argues: \"Emotional memories are always more accurate than ordinary memories because the amygdala boosts consolidation.\" Identify the specific flaw and the best evidence against this claim:",
+  choices: ["Mostly correct; the flaw is only that positive emotions do not enhance consolidation","The claim conflates vividness and confidence with accuracy; the weapon focus effect shows arousal can impair peripheral encoding, and flashbulb research shows high confidence does not guarantee accuracy","Correct about accuracy but wrong about mechanism — it is the hippocampus, not the amygdala, that enhances emotional memory","The flaw is that amygdala enhancement only applies to personally witnessed events, not vicarious ones"],
+  correct:1, chapter:"Ch. 10", diff:"Expert",
+  hint:"Two pieces of evidence directly challenge this claim — one from Ch. 10 about what extreme arousal does to encoding, and one about the relationship between confidence and accuracy.",
+  expl:["The claim is not 'mostly correct.' The central premise — that emotional memories are always more accurate — is directly contradicted by evidence.","Two distinct errors: (1) amygdala involvement enhances the SENSE of vividness and confidence, not necessarily objective accuracy; (2) extreme arousal can narrow attention (weapon focus effect) and impair peripheral encoding. Flashbulb memory research further shows confident, vivid memories contain the same errors as ordinary memories.","The amygdala genuinely does modulate consolidation by influencing the hippocampus. The mechanism is not wrong — the unwarranted leap to 'therefore always more accurate' is the error.","There is no established restriction that amygdala effects only apply to personally witnessed events. The core problem is the accuracy claim itself, not the scope of events."]
+}
+]
+
+]; // end BANK
+
+// ═══════════════════════════════════════════════════════
+// LADDER CONFIG
+// ═══════════════════════════════════════════════════════
+const LEVELS = [
+  {label:"Starter",       safe:false, top:false},
+  {label:"Easy",          safe:false, top:false},
+  {label:"Easy",          safe:false, top:false},
+  {label:"Safe Haven",    safe:true,  top:false},
+  {label:"Medium",        safe:false, top:false},
+  {label:"Medium",        safe:false, top:false},
+  {label:"Safe Haven",    safe:true,  top:false},
+  {label:"Hard",          safe:false, top:false},
+  {label:"Hard",          safe:false, top:false},
+  {label:"Champion",      safe:false, top:true }
+];
+
+// ═══════════════════════════════════════════════════════
+// GAME STATE
+// ═══════════════════════════════════════════════════════
+let state = {
+  level: 0,
+  answered: false,
+  usedFifty: false,
+  usedHint: false,
+  usedRedo: false,
+  redoAvailable: false,
+  currentQ: null,
+  lastCorrect: false
+};
+
+function safeFloor(level) {
+  if (level >= 6) return 6; // reached level 7 (idx 6)
+  if (level >= 3) return 3; // reached level 4 (idx 3)
+  return 0;
+}
+
+// ═══════════════════════════════════════════════════════
+// DOM HELPERS
+// ═══════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+function show(id){$(id).classList.remove('hidden')}
+function hide(id){$(id).classList.add('hidden')}
+
+// ═══════════════════════════════════════════════════════
+// LADDER BUILD
+// ═══════════════════════════════════════════════════════
+function buildLadder() {
+  const el = $('ladder');
+  // remove existing rungs (keep title)
+  el.querySelectorAll('.rung').forEach(r => r.remove());
+  for (let i = 0; i < 10; i++) {
+    const cfg = LEVELS[i];
+    const div = document.createElement('div');
+    div.className = 'rung' + (cfg.safe?' milestone':'') + (cfg.top?' top-level':'');
+    div.id = 'rung-' + i;
+    const lv = i + 1;
+    div.innerHTML = `<div class="rung-left">
+      <span class="rung-num">${lv}</span>
+      <span class="rung-label">${cfg.label}</span>
+    </div>
+    ${cfg.safe ? `<span class="rung-badge">★</span>` : ''}
+    ${cfg.top ? `<span class="rung-badge" style="color:var(--gold-soft)">🏆</span>` : ''}`;
+    el.appendChild(div);
+  }
+  updateLadder();
+}
+
+function updateLadder() {
+  for (let i = 0; i < 10; i++) {
+    const r = $('rung-' + i);
+    if (!r) continue;
+    r.classList.remove('current', 'won');
+    if (i < state.level) r.classList.add('won');
+    if (i === state.level) r.classList.add('current');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// LOAD LEVEL
+// ═══════════════════════════════════════════════════════
+function loadLevel(n) {
+  state.level = n;
+  state.answered = false;
+  state.redoAvailable = false;
+  state.lastCorrect = false;
+
+  // pick random question
+  const pool = BANK[n];
+  state.currentQ = pool[Math.floor(Math.random() * pool.length)];
+  const q = state.currentQ;
+
+  // update UI
+  $('level-num').textContent = n + 1;
+  $('q-chapter').textContent = q.chapter;
+  $('q-diff').textContent = q.diff;
+  $('q-text').textContent = q.q;
+
+  // progress bar (mobile)
+  $('progress-fill').style.width = ((n / 10) * 100) + '%';
+
+  // clear hint
+  const hb = $('hint-bar');
+  hb.textContent = '';
+  hb.classList.remove('visible');
+
+  // render choices
+  const gc = $('choices');
+  gc.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.choices.forEach((text, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice';
+    btn.id = 'choice-' + i;
+    btn.innerHTML = `<span class="letter-badge">${letters[i]}</span><span class="choice-text">${text}</span>`;
+    btn.addEventListener('click', () => selectAnswer(i));
+    gc.appendChild(btn);
+  });
+
+  // hide explanation and action buttons
+  $('expl').classList.add('hidden');
+  $('continue-btn').classList.add('hidden-btn');
+  $('results-btn').classList.add('hidden-btn');
+
+  // lifeline states
+  $('ll-fifty').disabled = state.usedFifty;
+  $('ll-hint').disabled = state.usedHint;
+  $('ll-redo').disabled = true;
+
+  updateLadder();
+
+  // animate in
+  $('q-text').parentElement.classList.remove('fade-enter');
+  void $('q-text').parentElement.offsetWidth;
+  $('q-text').parentElement.classList.add('fade-enter');
+}
+
+// ═══════════════════════════════════════════════════════
+// ANSWER SELECTION
+// ═══════════════════════════════════════════════════════
+function selectAnswer(idx) {
+  if (state.answered) return;
+  state.answered = true;
+
+  // disable all choices, mark selected
+  document.querySelectorAll('.choice').forEach(b => { b.disabled = true; });
+  const chosen = $('choice-' + idx);
+  chosen.classList.add('selected');
+
+  // suspense delay
+  setTimeout(() => revealAnswer(idx), 900);
+}
+
+function revealAnswer(idx) {
+  const q = state.currentQ;
+  const correct = idx === q.correct;
+  state.lastCorrect = correct;
+
+  // remove selected pulse
+  $('choice-' + idx).classList.remove('selected');
+
+  if (correct) {
+    $('choice-' + idx).classList.add('correct');
+  } else {
+    $('choice-' + idx).classList.add('wrong');
+    $('choice-' + q.correct).classList.add('correct');
+  }
+
+  // show explanation
+  const expl = $('expl');
+  expl.className = 'expl-panel ' + (correct ? 'correct-expl' : 'wrong-expl');
+  $('expl-icon').textContent = correct ? '✓' : '✗';
+  $('expl-text').textContent = q.expl[idx];
+
+  // action buttons
+  if (correct) {
+    if (state.level === 9) {
+      $('results-btn').textContent = 'See Results 🏆';
+      $('results-btn').classList.remove('hidden-btn');
+      $('results-btn').onclick = () => showEnd(true, 10);
+    } else {
+      $('continue-btn').classList.remove('hidden-btn');
+    }
+  } else {
+    if (!state.usedRedo) {
+      state.redoAvailable = true;
+      $('ll-redo').disabled = false;
+    } else {
+      $('results-btn').textContent = 'See Results';
+      $('results-btn').classList.remove('hidden-btn');
+      $('results-btn').onclick = () => showEnd(false, state.level);
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// LIFELINES
+// ═══════════════════════════════════════════════════════
+$('ll-fifty').addEventListener('click', () => {
+  if (state.usedFifty || state.answered) return;
+  state.usedFifty = true;
+  $('ll-fifty').disabled = true;
+  const q = state.currentQ;
+  let removed = 0;
+  for (let i = 0; i < 4 && removed < 2; i++) {
+    if (i !== q.correct) {
+      $('choice-' + i).classList.add('eliminated');
+      $('choice-' + i).disabled = true;
+      removed++;
+    }
+  }
+});
+
+$('ll-hint').addEventListener('click', () => {
+  if (state.usedHint || state.answered) return;
+  state.usedHint = true;
+  $('ll-hint').disabled = true;
+  const hb = $('hint-bar');
+  hb.textContent = '💡 ' + state.currentQ.hint;
+  hb.classList.add('visible');
+});
+
+$('ll-redo').addEventListener('click', () => {
+  if (!state.redoAvailable) return;
+  state.usedRedo = true;
+  state.redoAvailable = false;
+  state.answered = false;
+  $('ll-redo').disabled = true;
+
+  // reset choices
+  const q = state.currentQ;
+  document.querySelectorAll('.choice').forEach((btn, i) => {
+    btn.disabled = false;
+    btn.classList.remove('wrong', 'correct', 'selected');
+    if (state.usedFifty && i !== q.correct) {
+      let c = 0;
+      for (let j = 0; j < i; j++) { if (j !== q.correct) c++; }
+      if (c < 2) { btn.classList.add('eliminated'); btn.disabled = true; }
+    }
+  });
+  $('expl').classList.add('hidden');
+  $('results-btn').classList.add('hidden-btn');
+});
+
+$('continue-btn').addEventListener('click', () => {
+  loadLevel(state.level + 1);
+});
+
+// ═══════════════════════════════════════════════════════
+// END SCREEN
+// ═══════════════════════════════════════════════════════
+function showEnd(won, levelReached) {
+  $('game').classList.add('hidden');
+  $('end').classList.remove('hidden');
+
+  const safeIdx = safeFloor(state.level);
+  const safeLabel = safeIdx > 0 ? `Level ${safeIdx + 1}` : 'nothing locked in';
+
+  if (won && levelReached === 10) {
+    $('end-trophy').textContent = '🏆';
+    $('end-title').textContent = 'Champion!';
+    $('end-title').style.color = 'var(--gold-soft)';
+    $('end-sub').textContent = 'You answered all 10 levels correctly. You are ready for this exam.';
+    $('end-badge').innerHTML = '<strong>10/10</strong>&nbsp;— Perfect game';
+    if (typeof confetti !== 'undefined') {
+      confetti({ particleCount: 160, spread: 90, origin: { y: 0.5 }, colors: ['#f59e0b','#fde68a','#10b981','#3b82f6'] });
+    }
+  } else if (won) {
+    $('end-trophy').textContent = '⭐';
+    $('end-title').textContent = 'You made it!';
+    $('end-title').style.color = 'var(--text)';
+    const completed = state.level;
+    $('end-sub').textContent = `You completed Level ${completed} of 10. Solid understanding of the material.`;
+    $('end-badge').innerHTML = `Levels completed: <strong>${completed}/10</strong>`;
+  } else {
+    const completed = state.level;
+    if (completed === 0) {
+      $('end-trophy').textContent = '🧠';
+      $('end-title').textContent = 'Keep studying!';
+      $('end-title').style.color = 'var(--text)';
+      $('end-sub').textContent = `This material takes time. Review the explanations and try again.`;
+      $('end-badge').innerHTML = `Fell on <strong>Level 1</strong> — review Ch. 7 &amp; 8 basics`;
+    } else {
+      $('end-trophy').textContent = '⭐';
+      $('end-title').textContent = `Level ${completed} Complete`;
+      $('end-title').style.color = 'var(--text)';
+      const safe = safeIdx > 0 ? ` Your safe haven at Level ${safeIdx + 1} held.` : '';
+      $('end-sub').textContent = `You got through ${completed} level${completed!==1?'s':''} before the hot seat got you.${safe}`;
+      $('end-badge').innerHTML = `Safe at: <strong>Level ${safeIdx > 0 ? safeIdx + 1 : '—'}</strong>`;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// START / RESTART
+// ═══════════════════════════════════════════════════════
+function startGame() {
+  state = { level:0, answered:false, usedFifty:false, usedHint:false, usedRedo:false, redoAvailable:false, currentQ:null, lastCorrect:false };
+  $('start').classList.add('hidden');
+  $('end').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  buildLadder();
+  loadLevel(0);
+}
+
+$('start-btn').addEventListener('click', startGame);
+$('restart-btn').addEventListener('click', startGame);
+</script>
+</body>
+</html>
